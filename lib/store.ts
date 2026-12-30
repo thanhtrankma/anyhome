@@ -2,27 +2,21 @@ import "server-only";
 
 import { mergeContent, type ContentKey, type SiteContent } from "@/lib/content";
 import { defaultSettings } from "@/lib/data";
-import { supabase } from "@/lib/supabase";
+import { db, defined } from "@/lib/db";
 import type { Equipment, Lead, Post, Project, SiteSettings } from "@/lib/types";
 
 /**
- * Lớp truy cập dữ liệu (Supabase Postgres — schema ở supabase/schema.sql).
+ * Lớp truy cập dữ liệu (PostgreSQL qua DATABASE_URL — schema ở db/schema.sql).
  * Cột trong DB dùng snake_case; các hàm map bên dưới chuyển sang kiểu camelCase của lib/types.ts.
  */
 
 type Row = Record<string, unknown>;
 
-/** Ném lỗi kèm ngữ cảnh khi truy vấn Supabase thất bại. */
-function unwrap<T>({ data, error }: { data: T | null; error: { message: string } | null }, what: string): T {
-  if (error) throw new Error(`Supabase (${what}): ${error.message}`);
-  return data as T;
-}
-
 export const newId = (prefix: string) => `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
 
 /* ─────────────────────────── Mappers ─────────────────────────── */
 
-const iso = (v: unknown) => (v ? new Date(v as string).toISOString() : null);
+const iso = (v: unknown) => (v ? new Date(v as string | Date).toISOString() : null);
 
 const toProject = (r: Row): Project => ({
   id: r.id as string,
@@ -171,59 +165,51 @@ export const settingsToRow = (s: Partial<SiteSettings>): Row => {
 /* ─────────────────────────── Truy vấn ─────────────────────────── */
 
 export async function getProjects(): Promise<Project[]> {
-  const res = await supabase().from("projects").select("*").order("created_at", { ascending: false });
-  return unwrap(res, "projects").map(toProject);
+  const sql = await db();
+  return (await sql`select * from projects order by created_at desc`).map(toProject);
 }
 
 export async function getPublishedProjects(): Promise<Project[]> {
-  const res = await supabase()
-    .from("projects")
-    .select("*")
-    .eq("status", "published")
-    .order("year", { ascending: false })
-    .order("created_at", { ascending: false });
-  return unwrap(res, "projects").map(toProject);
+  const sql = await db();
+  return (await sql`select * from projects where status = 'published' order by year desc, created_at desc`).map(toProject);
 }
 
 export async function getPosts(): Promise<Post[]> {
-  const res = await supabase().from("posts").select("*").order("updated_at", { ascending: false });
-  return unwrap(res, "posts").map(toPost);
+  const sql = await db();
+  return (await sql`select * from posts order by updated_at desc`).map(toPost);
 }
 
 export async function getPublishedPosts(): Promise<Post[]> {
-  const res = await supabase()
-    .from("posts")
-    .select("*")
-    .eq("status", "published")
-    .order("published_at", { ascending: false });
-  return unwrap(res, "posts").map(toPost);
+  const sql = await db();
+  return (await sql`select * from posts where status = 'published' order by published_at desc`).map(toPost);
 }
 
 export async function getPublishedPostBySlug(slug: string): Promise<Post | null> {
-  const res = await supabase().from("posts").select("*").eq("status", "published").eq("slug", slug).maybeSingle();
-  const row = unwrap(res, "posts");
+  const sql = await db();
+  const [row] = await sql`select * from posts where status = 'published' and slug = ${slug} limit 1`;
   return row ? toPost(row) : null;
 }
 
 export async function getPostById(id: string): Promise<Post | null> {
-  const res = await supabase().from("posts").select("*").eq("id", id).maybeSingle();
-  const row = unwrap(res, "posts");
+  const sql = await db();
+  const [row] = await sql`select * from posts where id = ${id} limit 1`;
   return row ? toPost(row) : null;
 }
 
 export async function getEquipments(): Promise<Equipment[]> {
-  const res = await supabase().from("equipments").select("*").order("created_at", { ascending: true });
-  return unwrap(res, "equipments").map(toEquipment);
+  const sql = await db();
+  return (await sql`select * from equipments order by created_at asc`).map(toEquipment);
 }
 
 export async function getLeads(): Promise<Lead[]> {
-  const res = await supabase().from("leads").select("*").order("created_at", { ascending: false });
-  return unwrap(res, "leads").map(toLead);
+  const sql = await db();
+  return (await sql`select * from leads order by created_at desc`).map(toLead);
 }
 
 async function getSettingsRow(): Promise<Row | null> {
-  const res = await supabase().from("site_settings").select("*").eq("id", 1).maybeSingle();
-  return unwrap(res, "site_settings");
+  const sql = await db();
+  const [row] = await sql`select * from site_settings where id = 1`;
+  return row ?? null;
 }
 
 /** Chưa chạy seed → dùng giá trị mặc định trong lib/data.ts để site vẫn hiển thị. */
@@ -236,32 +222,40 @@ export async function getProfileDownloads(): Promise<number> {
   return ((await getSettingsRow())?.profile_downloads as number | undefined) ?? 0;
 }
 
+/** Tăng nguyên tử trong database (hàm increment_profile_downloads ở db/schema.sql) */
 export async function incrementProfileDownloads() {
-  unwrap(await supabase().rpc("increment_profile_downloads"), "increment_profile_downloads");
+  const sql = await db();
+  await sql`select increment_profile_downloads()`;
 }
 
 export async function saveSettings(patch: Partial<SiteSettings>) {
-  const res = await supabase()
-    .from("site_settings")
-    .upsert({ id: 1, ...settingsToRow(patch) });
-  unwrap(res, "site_settings");
+  const sql = await db();
+  const row = defined(settingsToRow(patch));
+  if (!Object.keys(row).length) return;
+  await sql`
+    insert into site_settings ${sql({ id: 1, ...row })}
+    on conflict (id) do update set ${sql(row)}
+  `;
 }
 
 /** Nội dung "Giao diện & cài đặt". Chưa tạo bảng site_content → dùng mặc định để site vẫn chạy. */
 export async function getSiteContent(): Promise<SiteContent> {
-  const { data, error } = await supabase().from("site_content").select("key, data");
-  if (error) {
-    console.error(`Supabase (site_content): ${error.message}`);
+  const sql = await db();
+  try {
+    const rows = await sql`select key, data from site_content`;
+    return mergeContent(Object.fromEntries(rows.map((r) => [r.key, r.data])));
+  } catch (e) {
+    console.error(`Database (site_content): ${(e as Error).message}`);
     return mergeContent({});
   }
-  return mergeContent(Object.fromEntries((data ?? []).map((r) => [r.key, r.data])));
 }
 
 export async function saveSiteContent(key: ContentKey, data: Record<string, unknown>) {
-  unwrap(
-    await supabase().from("site_content").upsert({ key, data, updated_at: new Date().toISOString() }),
-    "site_content",
-  );
+  const sql = await db();
+  await sql`
+    insert into site_content ${sql({ key, data, updated_at: new Date() })}
+    on conflict (key) do update set data = excluded.data, updated_at = excluded.updated_at
+  `;
 }
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -276,4 +270,3 @@ export function getLeadStats(leads: Lead[]) {
   };
 }
 
-export { unwrap };

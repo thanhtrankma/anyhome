@@ -25,7 +25,7 @@ export async function saveContent(groupKey: string, values: Record<string, unkno
     const msg = (e as Error).message;
     return fail(
       msg.includes("site_content")
-        ? "Chưa có bảng site_content — chạy supabase/002_site_content.sql trong Supabase SQL Editor"
+        ? "Chưa có bảng site_content — chạy db/schema.sql trên database"
         : msg,
     );
   }

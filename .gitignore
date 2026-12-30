@@ -43,3 +43,6 @@ next-env.d.ts
 
 # local content store (mock DB + uploads)
 /.data
+
+# biến môi trường production cho VPS
+deploy/.env

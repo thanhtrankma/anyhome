@@ -4,8 +4,8 @@ import { revalidatePath } from "next/cache";
 
 import { fail, ok, type ActionResult } from "@/lib/actions/result";
 import { requireAdmin } from "@/lib/actions/guard";
+import { DOCUMENT_BUCKET, saveMedia } from "@/lib/media";
 import { saveSettings } from "@/lib/store";
-import { DOCUMENT_BUCKET, supabase } from "@/lib/supabase";
 import { settingsSchema, type SettingsInput } from "@/lib/validations/settings";
 
 const MAX_PDF_BYTES = 20 * 1024 * 1024;
@@ -30,10 +30,11 @@ export async function uploadProfilePdf(formData: FormData): Promise<ActionResult
   // Kiểm tra chữ ký "%PDF" thay vì tin vào phần mở rộng/mime từ trình duyệt
   if (bytes.subarray(0, 4).toString() !== "%PDF") return fail("Tệp không phải PDF hợp lệ");
 
-  const { error } = await supabase()
-    .storage.from(DOCUMENT_BUCKET)
-    .upload(PROFILE_PDF_FILE, bytes, { contentType: "application/pdf", upsert: true });
-  if (error) return fail(`Không tải lên được: ${error.message}`);
+  try {
+    await saveMedia(DOCUMENT_BUCKET, PROFILE_PDF_FILE, bytes);
+  } catch (e) {
+    return fail(`Không tải lên được: ${(e as Error).message}`);
+  }
 
   const updatedAt = new Date().toISOString();
   await saveSettings({ profilePdfFile: PROFILE_PDF_FILE, profilePdfUpdatedAt: updatedAt });

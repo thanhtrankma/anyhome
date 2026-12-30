@@ -21,10 +21,10 @@ import type {
 } from "@/lib/types";
 
 /**
- * Ảnh công trình của Anyhome trên Supabase Storage (bucket "uploads", thư mục anyhome/).
+ * Ảnh công trình của Anyhome trên máy chủ (MEDIA_DIR/uploads/anyhome/, phục vụ tại /media/uploads/anyhome/).
  * Đánh số theo thứ tự tên file trong bộ ảnh gốc; đã nén tối đa 2000–2400px và xoá EXIF.
  */
-const STORAGE = "https://xezsyblbczsbxzvrffut.supabase.co/storage/v1/object/public/uploads/anyhome";
+const STORAGE = "/media/uploads/anyhome";
 export const photo = (n: string) => `${STORAGE}/${n}.jpg`;
 /** Logo tròn (PNG nền trong suốt) và favicon — cũng là ảnh tạm cho dự án chưa có ảnh */
 export const LOGO = `${STORAGE}/logo.png`;

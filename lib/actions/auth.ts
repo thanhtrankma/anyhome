@@ -36,7 +36,8 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   if (!username || !password) return { username, error: "Vui lòng nhập tên đăng nhập và mật khẩu." };
 
   const h = await headers();
-  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "local";
+  // Sau Caddy: X-Real-IP do proxy đặt (tin được); X-Forwarded-For client tự gửi thêm được
+  const ip = h.get("x-real-ip") || h.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
   const now = Date.now();
   const record = attempts.get(ip);
   if (record && now - record.first < WINDOW_MS && record.count >= MAX_ATTEMPTS) {

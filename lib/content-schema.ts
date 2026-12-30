@@ -1,7 +1,7 @@
 /**
  * Kiểu dữ liệu + cấu hình form của "Giao diện & cài đặt" (/admin/settings/<nhóm>).
  * File này không import dữ liệu gốc để form admin (client) dùng được mà không kéo theo lib/data.ts.
- * Giá trị mặc định: lib/content.ts. Lưu trữ: bảng `site_content` (supabase/schema.sql).
+ * Giá trị mặc định: lib/content.ts. Lưu trữ: bảng `site_content` (db/schema.sql).
  *
  * Thêm trường mới: thêm vào type + `fields` của nhóm ở đây và default ở lib/content.ts — form admin tự hiện.
  */

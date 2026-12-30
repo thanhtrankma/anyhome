@@ -20,7 +20,8 @@ font Be Vietnam Pro vì Cinzel không hỗ trợ tiếng Việt) và quy tắc t
 
 ```bash
 npm install
-cp .env.example .env.local   # điền key Supabase + ADMIN_USER / ADMIN_PASSWORD
+cp .env.example .env.local   # điền DATABASE_URL (PostgreSQL) + ADMIN_USER / ADMIN_PASSWORD
+psql "$DATABASE_URL" -f db/schema.sql -f db/seed.sql   # tạo bảng + dữ liệu mẫu
 npm run dev
 ```
 
@@ -39,7 +40,7 @@ app/
   page.tsx                 Trang chủ (Hero → Về Anyhome → Năng lực → Dự án → Đối tác → Tin tức → Liên hệ)
   tin-tuc/[slug]/          Trang bài viết
   api/profile/             Tải Profile PDF + đếm lượt tải
-  uploads/[file]/          Phục vụ ảnh đã upload
+  media/[bucket]/[...path]/ Phục vụ ảnh đã upload (MEDIA_DIR/uploads)
   admin/                   Layout (sidebar + header), Dashboard, projects, posts(/new, /[id]/edit),
                            equipments, leads (+ /export CSV), settings
 components/
@@ -50,31 +51,33 @@ components/
   ui/lightbox-gallery.tsx      Xem ảnh high-res (zoom, vuốt)
 lib/
   data.ts                  Dữ liệu gốc từ profile (seed)
-  supabase.ts              Client Supabase (secret key, server-only)
-  store.ts                 Truy vấn Supabase + map dữ liệu
+  db.ts                    Kết nối PostgreSQL (DATABASE_URL, server-only)
+  media.ts                 Lưu/đọc tệp upload trên đĩa (MEDIA_DIR)
+  store.ts                 Truy vấn database + map dữ liệu
   actions/                 Server Actions (CRUD, upload, settings) — đều kiểm tra quyền admin
   validations/             Schema Zod (post, project, lead, settings)
 proxy.ts                   Chuyển /admin về trang đăng nhập khi chưa có phiên hợp lệ
 ```
 
-## Lưu trữ dữ liệu (Supabase)
+## Lưu trữ dữ liệu (PostgreSQL + đĩa máy chủ)
 
-- **Database**: Supabase Postgres. Schema ở `supabase/schema.sql`, dữ liệu gốc ở `supabase/seed.sql`
-  (sinh từ `lib/data.ts` bằng `npm run db:seed-sql`). Chạy lần lượt 2 file trong Supabase → SQL Editor.
-  Database đã tạo từ trước khi có mục "Giao diện & cài đặt" thì chạy thêm `supabase/002_site_content.sql`.
+- **Database**: PostgreSQL qua `DATABASE_URL` (gói `postgres`). Schema ở `db/schema.sql` (chạy lại được),
+  dữ liệu mẫu ở `db/seed.sql` (sinh từ `lib/data.ts` bằng `npm run db:seed-sql`).
 - **Giao diện & cài đặt** (`/admin/settings/<nhóm>`): nội dung website (thông tin chung & SEO, menu, banner,
   Về Anyhome, Năng lực, tiêu đề các khối, đối tác, chứng chỉ, footer) lưu dạng JSONB trong bảng `site_content`.
   Cấu hình form ở `lib/content-schema.ts`, mặc định ở `lib/content.ts` — thêm trường vào đó là form tự hiện.
-- **Ảnh upload**: bucket public `uploads`. **Profile PDF**: bucket private `documents`.
-- Server truy cập bằng `SUPABASE_SECRET_KEY` (`lib/supabase.ts`, chỉ chạy phía server). Các bảng bật RLS
-  và không có policy, nên publishable key không đọc/ghi được dữ liệu.
-- `lib/store.ts` là lớp truy vấn + map snake_case ↔ camelCase; Server Actions ghi thẳng qua client Supabase.
+- **Tệp upload**: `MEDIA_DIR/<bucket>/<key>` (dev mặc định `./.data/media`). Ảnh: bucket `uploads`, phục vụ công khai
+  tại `/media/uploads/<key>`. **Profile PDF**: bucket `documents`, chỉ tải qua `/api/profile` (đếm lượt tải).
+- `lib/store.ts` là lớp truy vấn + map snake_case ↔ camelCase; Server Actions ghi thẳng bằng `db()` (`lib/db.ts`).
+- Trang đọc dữ liệu luôn render theo request (`connection()` trong `db()`), nên `next build` không cần database.
+- **Chuyển từ Supabase** (một lần): `SUPABASE_URL=… SUPABASE_SECRET_KEY=… DATABASE_URL=… MEDIA_DIR=… node scripts/migrate-from-supabase.mjs [--dry-run]`
+  — chép mọi bảng và tệp, đổi URL Supabase Storage trong dữ liệu thành `/media/...`. Chỉ đọc từ Supabase, chạy lại được.
 
 ## Dữ liệu cần thay trước khi go-live
 
 Các mục đánh dấu `// MẪU` trong `lib/data.ts`:
 
-- **Ảnh**: ảnh công trình là ảnh thật trên Supabase Storage (`uploads/anyhome/`), phần lớn được ghép vào dự án theo phỏng đoán — kiểm tra lại trong `/admin/projects`.
+- **Ảnh**: ảnh công trình là ảnh thật trong `MEDIA_DIR/uploads/anyhome/`, phần lớn được ghép vào dự án theo phỏng đoán — kiểm tra lại trong `/admin/projects`.
   4 dự án chưa có ảnh (Bơm Hải Dương, 2 quán café, căn hộ Japandi) đang ẩn; thiết bị chưa có ảnh hiện biểu tượng; ảnh chứng chỉ là SVG giả lập (`public/certificates/`).
 - **Ảnh 3D Render vs Thực tế**: dữ liệu mẫu dùng chung 1 ảnh và mô phỏng "bản render" bằng filter — upload cặp ảnh thật trong `/admin/projects`.
 - **Số liệu**: tổng m² thi công, quy mô/năm hoàn thành từng dự án, danh mục thiết bị — profile gốc không công bố.

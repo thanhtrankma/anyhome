@@ -1,5 +1,5 @@
 /**
- * Sinh supabase/seed.sql từ dữ liệu gốc trong lib/data.ts.
+ * Sinh db/seed.sql (dữ liệu mẫu cho database mới) từ dữ liệu gốc trong lib/data.ts.
  *   node --experimental-strip-types scripts/generate-seed.ts
  */
 import { writeFileSync } from "node:fs";
@@ -29,7 +29,7 @@ const base = Date.UTC(2024, 0, 1);
 
 const sql = [
   "-- Dữ liệu gốc Anyhome — sinh tự động bởi scripts/generate-seed.ts, đừng sửa tay.",
-  "-- Chạy SAU supabase/schema.sql. Chạy lại sẽ ghi đè các bản ghi mẫu (theo id).",
+  "-- Chạy SAU db/schema.sql. Chạy lại sẽ ghi đè các bản ghi mẫu (theo id).",
   "",
   "begin;",
   "",
@@ -80,5 +80,5 @@ const sql = [
   "",
 ].join("\n");
 
-writeFileSync(new URL("../supabase/seed.sql", import.meta.url), sql);
+writeFileSync(new URL("../db/seed.sql", import.meta.url), sql);
 console.log(`seed.sql: ${projects.length} projects, ${posts.length} posts, ${equipments.length} equipments, ${leads.length} leads`);

@@ -86,7 +86,7 @@ function FieldInput({ field, value, onChange }: { field: ContentField; value: un
                 aria-label={`${field.label} — link ảnh`}
                 className="h-10 font-mono text-xs"
               />
-              <p className="text-xs text-muted-foreground">Ảnh tải lên được lưu ở Supabase Storage.</p>
+              <p className="text-xs text-muted-foreground">Ảnh tải lên được lưu trên máy chủ website.</p>
             </div>
           </div>
         );

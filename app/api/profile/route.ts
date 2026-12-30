@@ -1,5 +1,9 @@
+import { createReadStream } from "node:fs";
+import { stat } from "node:fs/promises";
+import { Readable } from "node:stream";
+
+import { DOCUMENT_BUCKET, mediaPath } from "@/lib/media";
 import { getSettings, incrementProfileDownloads } from "@/lib/store";
-import { DOCUMENT_BUCKET, supabase } from "@/lib/supabase";
 
 /** Tải Profile PDF + đếm lượt tải cho Dashboard. */
 export async function GET() {
@@ -9,18 +13,18 @@ export async function GET() {
     incrementProfileDownloads().catch((e) => console.error(e)),
   ]);
 
-  if (settings.profilePdfFile) {
-    const { data } = await supabase().storage.from(DOCUMENT_BUCKET).download(settings.profilePdfFile);
-    if (data) {
-      return new Response(data, {
-        headers: {
-          "Content-Type": "application/pdf",
-          "Content-Disposition": 'attachment; filename="Anyhome-Company-Profile.pdf"',
-          "Cache-Control": "no-store",
-        },
-      });
-    }
-    // Tệp trên Storage bị mất → quay về URL mặc định
+  const file = settings.profilePdfFile ? mediaPath(DOCUMENT_BUCKET, settings.profilePdfFile) : null;
+  const info = file ? await stat(file).catch(() => null) : null;
+  if (file && info?.isFile()) {
+    return new Response(Readable.toWeb(createReadStream(file)) as ReadableStream, {
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Length": String(info.size),
+        "Content-Disposition": 'attachment; filename="Anyhome-Company-Profile.pdf"',
+        "Cache-Control": "no-store",
+      },
+    });
   }
+  // Chưa upload hoặc tệp trên đĩa bị mất → quay về URL mặc định
   return Response.redirect(settings.profilePdfUrl, 302);
 }

@@ -1,9 +1,10 @@
--- Anyhome — schema Supabase (Postgres)
--- Chạy file này TRƯỚC, sau đó chạy supabase/seed.sql.
--- Có thể chạy lại nhiều lần (idempotent).
+-- Anyhome — schema PostgreSQL 17 (máy chủ riêng, thay cho Supabase)
+-- Idempotent: được chạy lại bằng psql mỗi lần triển khai, và bởi scripts/migrate-from-supabase.mjs.
+-- Dữ liệu mẫu cho database mới: db/seed.sql (sinh bởi `npm run db:seed-sql`).
 --
--- Bảo mật: bật RLS và KHÔNG tạo policy nào → publishable key (anon) không đọc/ghi được.
--- Toàn bộ truy cập đi qua server Next.js bằng SUPABASE_SECRET_KEY (bỏ qua RLS).
+-- Chỉ server Next.js truy cập database (DATABASE_URL), nên không cần RLS/policy như trên Supabase.
+-- Tệp upload nằm trên đĩa: MEDIA_DIR/<bucket>/<key> (bucket "uploads" công khai qua /media/uploads/...,
+-- bucket "documents" chỉ đọc qua /api/profile).
 
 /* ─────────────────────────── Dự án ─────────────────────────── */
 
@@ -90,7 +91,7 @@ create table if not exists public.site_settings (
   map_query               text not null default '',
   stats                   jsonb not null default '[]',   -- [{ label, value, suffix }]
   profile_pdf_url         text not null default '',
-  profile_pdf_file        text,                          -- đường dẫn trong bucket "documents"
+  profile_pdf_file        text,                          -- key trong bucket "documents" (MEDIA_DIR/documents/<key>)
   profile_pdf_updated_at  timestamptz,
   profile_downloads       integer not null default 0
 );
@@ -99,14 +100,10 @@ create table if not exists public.site_settings (
 create or replace function public.increment_profile_downloads()
 returns integer
 language sql
-security definer
-set search_path = public
 as $$
   update public.site_settings set profile_downloads = profile_downloads + 1 where id = 1
   returning profile_downloads;
 $$;
-
-revoke execute on function public.increment_profile_downloads() from public, anon, authenticated;
 
 /* ─────────────────────────── Nội dung website (Giao diện & cài đặt) ─────────────────────────── */
 
@@ -116,30 +113,3 @@ create table if not exists public.site_content (
   data        jsonb not null default '{}',
   updated_at  timestamptz not null default now()
 );
-
-/* ─────────────────────────── RLS ─────────────────────────── */
-
-alter table public.projects      enable row level security;
-alter table public.posts         enable row level security;
-alter table public.equipments    enable row level security;
-alter table public.leads         enable row level security;
-alter table public.site_settings enable row level security;
-alter table public.site_content  enable row level security;
-
-/* ─────────────────────────── Storage ─────────────────────────── */
-
--- Ảnh công trình / bài viết: public để next/image tải trực tiếp
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('uploads', 'uploads', true, 8388608, array['image/jpeg', 'image/png', 'image/webp', 'image/avif'])
-on conflict (id) do update
-  set public = excluded.public,
-      file_size_limit = excluded.file_size_limit,
-      allowed_mime_types = excluded.allowed_mime_types;
-
--- Profile PDF: private, server đọc bằng secret key rồi trả về cho người dùng (để đếm lượt tải)
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('documents', 'documents', false, 20971520, array['application/pdf'])
-on conflict (id) do update
-  set public = excluded.public,
-      file_size_limit = excluded.file_size_limit,
-      allowed_mime_types = excluded.allowed_mime_types;
