@@ -16,6 +16,7 @@ import {
   mission,
   partners,
   services,
+  tender,
   vision,
   workflow,
 } from "@/lib/data";
@@ -86,6 +87,11 @@ export const defaultContent: SiteContent = {
     description:
       "Anyhome sở hữu năng lực triển khai đồng bộ từ thiết kế, thi công phần thô, hoàn thiện kiến trúc đến sản xuất và lắp đặt nội thất — kiểm soát xuyên suốt chất lượng, tiến độ và chi phí.",
     services: services.map((s) => ({ ...s, items: [...s.items] })),
+    tenderTitle: tender.title,
+    tenderIntro: tender.intro,
+    tenderGroups: tender.groups.map((g) => ({ ...g, items: [...g.items] })),
+    tenderQuoteIntro: tender.quoteIntro,
+    tenderQuote: tender.quote,
     image: photo("68"),
     quote: "“Vững chắc từ kết cấu, tinh tế trong hoàn thiện.”",
     deliveryCapabilities: [...deliveryCapabilities],

@@ -14,7 +14,7 @@ export function Certificates({ items }: { items: Certificate[] }) {
 
   return (
     <>
-      <StaggerGroup className="rail rail-xs md:grid-cols-3 md:gap-4 lg:grid-cols-6">
+      <StaggerGroup className="rail rail-xs md:grid-cols-4 md:gap-4 lg:grid-cols-7">
         {items.map((cert, i) => (
           <StaggerItem key={cert.id}>
             <button
@@ -30,7 +30,7 @@ export function Certificates({ items }: { items: Certificate[] }) {
                 </div>
               </div>
               <p className="mt-3 text-sm leading-snug font-medium text-navy-900">{cert.title}</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">{cert.issuer}</p>
+              {cert.issuer && <p className="mt-0.5 text-xs text-muted-foreground">{cert.issuer}</p>}
             </button>
           </StaggerItem>
         ))}

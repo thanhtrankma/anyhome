@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, ClipboardCheck, Construction, DraftingCompass, Factory, HardHat, ScanLine, Sofa, Truck } from "lucide-react";
+import { CheckCircle2, ClipboardCheck, Construction, DraftingCompass, Factory, Gavel, HardHat, ScanLine, Sofa, Truck } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import { useState } from "react";
@@ -11,8 +11,9 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { SiteContent } from "@/lib/content";
 import { equipmentGroupLabels } from "@/lib/data";
 import type { Equipment, EquipmentGroup } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
-const serviceIcons = { drafting: DraftingCompass, sofa: Sofa, hardhat: HardHat, clipboard: ClipboardCheck } as const;
+const serviceIcons = { drafting: DraftingCompass, sofa: Sofa, hardhat: HardHat, clipboard: ClipboardCheck, gavel: Gavel } as const;
 
 type GroupFilter = EquipmentGroup | "all";
 
@@ -39,11 +40,18 @@ export function Capacity({ equipments, content }: { equipments: Equipment[]; con
         />
 
         {/* Lĩnh vực hoạt động */}
-        <StaggerGroup className="rail mt-8 sm:mt-14 md:grid-cols-2 md:gap-px md:overflow-hidden md:rounded-2xl md:bg-white/10 lg:grid-cols-4">
+        <StaggerGroup
+          className={cn(
+            "rail mt-8 sm:mt-14 md:grid-cols-2 md:gap-px md:overflow-hidden md:rounded-2xl md:bg-white/10",
+            // 5 lĩnh vực vừa 1 hàng trên desktop; tablet: thẻ lẻ cuối cùng trải hết hàng
+            services.length === 5 ? "lg:grid-cols-5" : "lg:grid-cols-4",
+            "md:max-lg:[&>*:last-child:nth-child(odd)]:col-span-2",
+          )}
+        >
           {services.map((s) => {
             const Icon = serviceIcons[s.icon] ?? DraftingCompass;
             return (
-              <StaggerItem key={s.title} className="group relative bg-navy-950 p-6 transition-colors duration-300 hover:bg-navy-900 max-md:rounded-2xl max-md:border max-md:border-white/10 sm:p-7">
+              <StaggerItem key={s.title} className="group relative bg-navy-950 p-6 transition-colors duration-300 hover:bg-navy-900 max-md:rounded-2xl max-md:border max-md:border-white/10 sm:p-7 lg:p-6">
                 <span className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-gold-300 transition-transform duration-300 group-hover:scale-x-100" />
                 <Icon className="size-8 text-gold-300 sm:size-10" strokeWidth={1.3} />
                 <h3 className="mt-4 text-lg font-semibold sm:mt-6">{s.title}</h3>
@@ -57,6 +65,8 @@ export function Capacity({ equipments, content }: { equipments: Equipment[]; con
           })}
         </StaggerGroup>
         <RailHint count={services.length} tone="light" />
+
+        {content.tenderTitle && <TenderDetail content={content} />}
 
         {/* Năng lực triển khai + quy trình */}
         <div className="mt-12 grid gap-10 sm:mt-24 sm:gap-14 lg:grid-cols-2">
@@ -159,5 +169,49 @@ export function Capacity({ equipments, content }: { equipments: Equipment[]; con
         </div>
       </div>
     </section>
+  );
+}
+
+/** Chi tiết lĩnh vực đấu thầu. Mỗi ý viết dạng "Tên dịch vụ: mô tả" — phần trước dấu ":" được in đậm. */
+function TenderDetail({ content }: { content: SiteContent["capacity"] }) {
+  return (
+    <Reveal className="mt-10 rounded-2xl border border-white/10 bg-navy-900/60 p-5 sm:mt-16 sm:p-8 lg:p-10">
+      <h3 className="text-xl font-bold sm:text-3xl">{content.tenderTitle}</h3>
+      <p className="mt-3 max-w-4xl text-sm leading-relaxed text-navy-200">{content.tenderIntro}</p>
+      <div className="mt-6 grid gap-8 border-t border-white/10 pt-6 sm:mt-8 sm:pt-8 lg:grid-cols-2 lg:gap-12">
+        {content.tenderGroups.map((g) => (
+          <div key={g.title} className="min-w-0">
+            <h4 className="font-semibold text-gold-200 sm:text-lg">{g.title}</h4>
+            <p className="mt-2 text-sm leading-relaxed text-navy-200">{g.intro}</p>
+            <ul className="mt-4 space-y-3">
+              {g.items.map((it) => {
+                const [name, ...rest] = it.split(":");
+                return (
+                  <li key={it} className="flex gap-3 text-sm leading-relaxed text-navy-200">
+                    <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-gold-300" />
+                    <span>
+                      {rest.length > 0 ? (
+                        <>
+                          <strong className="font-semibold text-white">{name}:</strong>
+                          {rest.join(":")}
+                        </>
+                      ) : (
+                        it
+                      )}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </div>
+      {content.tenderQuote && (
+        <p className="mt-8 border-l-2 border-gold-300 pl-4 text-sm text-navy-200">
+          {content.tenderQuoteIntro}
+          <strong className="mt-1 block text-base font-semibold text-gold-100 sm:text-lg">{content.tenderQuote}</strong>
+        </p>
+      )}
+    </Reveal>
   );
 }

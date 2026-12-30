@@ -9,7 +9,7 @@
 /* ─────────────────────────── Kiểu dữ liệu ─────────────────────────── */
 
 export type ValueIcon = "users" | "lightbulb" | "ruler" | "handshake" | "leaf";
-export type ServiceIcon = "drafting" | "sofa" | "hardhat" | "clipboard";
+export type ServiceIcon = "drafting" | "sofa" | "hardhat" | "clipboard" | "gavel";
 
 export interface SiteContent {
   general: {
@@ -64,6 +64,11 @@ export interface SiteContent {
     title: string;
     description: string;
     services: { title: string; icon: ServiceIcon; items: string[] }[];
+    tenderTitle: string;
+    tenderIntro: string;
+    tenderGroups: { title: string; intro: string; items: string[] }[];
+    tenderQuoteIntro: string;
+    tenderQuote: string;
     image: string;
     quote: string;
     deliveryCapabilities: string[];
@@ -147,6 +152,7 @@ const SERVICE_ICONS = [
   { value: "sofa", label: "Sofa (nội thất)" },
   { value: "hardhat", label: "Mũ bảo hộ (thi công)" },
   { value: "clipboard", label: "Bảng kiểm (giám sát)" },
+  { value: "gavel", label: "Búa (đấu thầu)" },
 ];
 
 export const contentGroups: ContentGroup[] = [
@@ -394,6 +400,28 @@ export const contentGroups: ContentGroup[] = [
               { name: "items", label: "Hạng mục (mỗi dòng một mục)", type: "lines" },
             ],
           },
+        ],
+      },
+      {
+        title: "Chi tiết: Đấu thầu & thẩm định",
+        description: "Khối nằm dưới các lĩnh vực. Xoá hết tiêu đề để ẩn cả khối.",
+        fields: [
+          { name: "tenderTitle", label: "Tiêu đề", type: "text" },
+          { name: "tenderIntro", label: "Giới thiệu", type: "textarea" },
+          {
+            name: "tenderGroups",
+            label: "Nhóm dịch vụ",
+            type: "list",
+            itemLabel: "title",
+            maxItems: 4,
+            fields: [
+              { name: "title", label: "Tên nhóm", type: "text" },
+              { name: "intro", label: "Mô tả", type: "textarea" },
+              { name: "items", label: "Dịch vụ (mỗi dòng một ý, dạng “Tên: mô tả”)", type: "lines" },
+            ],
+          },
+          { name: "tenderQuoteIntro", label: "Câu dẫn cam kết", type: "text" },
+          { name: "tenderQuote", label: "Cam kết", type: "text" },
         ],
       },
       {

@@ -117,6 +117,7 @@ export const milestones = [
     items: [
       "Thành lập Công ty Cổ phần Tư vấn Công nghệ Xây dựng Anyhome.",
       "Hoạt động trong lĩnh vực xây dựng, thiết kế kiến trúc và nội thất.",
+      "Hoạt động trong lĩnh vực lập và thẩm định hồ sơ mời thầu (HSMT).",
     ],
   },
   {
@@ -126,6 +127,7 @@ export const milestones = [
       "Mở rộng dịch vụ thi công trọn gói.",
       "Hoàn thiện quy trình thiết kế – sản xuất – thi công đồng bộ.",
       "Thực hiện nhiều công trình nhà ở cao cấp tại Hà Nội và các tỉnh lân cận.",
+      "Hoạt động trong lĩnh vực lập và thẩm định hồ sơ mời thầu (HSMT).",
     ],
   },
   {
@@ -136,6 +138,7 @@ export const milestones = [
       "Khẳng định thương hiệu trong thiết kế & thi công công trình công nghiệp và dân dụng.",
       "Hoạt động giám sát và tư vấn kỹ thuật xây dựng.",
       "Hướng tới phát triển bền vững với giải pháp kiến trúc hiện đại.",
+      "Hoạt động trong lĩnh vực lập và thẩm định hồ sơ mời thầu (HSMT).",
     ],
   },
 ];
@@ -144,7 +147,16 @@ export const services = [
   {
     title: "Thiết kế kiến trúc – xây dựng",
     icon: "drafting",
-    items: ["Văn phòng, nhà máy", "Công trình thương mại", "Biệt thự, nhà phố", "Nhà chung cư", "Khách sạn, villa nghỉ dưỡng"],
+    items: [
+      "Văn phòng, nhà máy",
+      "Công trình thương mại",
+      "Biệt thự, nhà phố",
+      "Nhà chung cư",
+      "Khách sạn, trường học",
+      "Bệnh viện, kí túc xá",
+      "Villa nghỉ dưỡng",
+      "Công trình hạ tầng kỹ thuật",
+    ],
   },
   {
     title: "Thiết kế nội thất",
@@ -161,7 +173,40 @@ export const services = [
     icon: "clipboard",
     items: ["Giám sát chất lượng, tiến độ", "Nghiệm thu & bàn giao", "Điều phối nhà thầu phụ", "Tư vấn kỹ thuật xây dựng"],
   },
+  {
+    title: "Tư vấn đấu thầu & thẩm định",
+    icon: "gavel",
+    items: ["Tư vấn lập hồ sơ mời thầu, đánh giá hồ sơ dự thầu", "Thẩm định hồ sơ mời thầu, thẩm định kết quả lựa chọn nhà thầu"],
+  },
 ] as const;
+
+/** Chi tiết lĩnh vực đấu thầu — trang 14 của profile. Mỗi ý dạng "Tên dịch vụ: mô tả". */
+export const tender = {
+  title: "Tư vấn đấu thầu & thẩm định",
+  intro:
+    "Đấu thầu là khâu then chốt, quyết định trực tiếp đến tiến độ, chất lượng công trình và hiệu quả sử dụng vốn của Chủ đầu tư. Với đội ngũ chuyên gia giàu kinh nghiệm thực chiến, am hiểu sâu sắc Luật Đấu thầu, Luật Xây dựng cùng các Nghị định, Thông tư hướng dẫn mới nhất, Anyhome tự hào là đơn vị tư vấn uy tín, chuyên nghiệp về đấu thầu và thẩm định dự án.",
+  groups: [
+    {
+      title: "Lập hồ sơ mời thầu (HSMT) và đánh giá hồ sơ dự thầu (HSDT)",
+      intro: "Tư vấn trọn gói từ khâu chuẩn bị đến khi chọn được nhà thầu đáp ứng tốt nhất yêu cầu gói thầu.",
+      items: [
+        "Lập HSMT/HSYC: tiêu chuẩn đánh giá năng lực, kinh nghiệm, kỹ thuật, tài chính chặt chẽ, khoa học, sát đặc thù từng gói thầu (tư vấn, xây lắp, mua sắm hàng hóa, hỗn hợp); bảo đảm cạnh tranh, loại bỏ rủi ro phát sinh.",
+        "Làm rõ & phát hành HSMT: giải đáp thắc mắc của nhà thầu, hỗ trợ thủ tục trên Hệ thống mạng đấu thầu quốc gia.",
+        "Đánh giá HSDT/HSĐX: chấm thầu khách quan, trung thực, chính xác theo tiêu chí đã duyệt; lập báo cáo chi tiết, rõ ràng làm cơ sở để Chủ đầu tư thương thảo, ký kết hợp đồng.",
+      ],
+    },
+    {
+      title: "Thẩm định HSMT và kết quả lựa chọn nhà thầu (LCNT)",
+      intro: "Là “bộ lọc” độc lập và khách quan, Anyhome giúp Chủ đầu tư kiểm soát chặt chẽ tính pháp lý và sự phù hợp của quy trình đấu thầu.",
+      items: [
+        "Thẩm định HSMT/HSYC: rà soát toàn diện sự phù hợp với kế hoạch lựa chọn nhà thầu, quy mô dự án và quy định pháp luật hiện hành; phát hiện, đề xuất điều chỉnh kịp thời các tiêu chí gây hạn chế cạnh tranh hoặc thiếu khả thi.",
+        "Thẩm định kết quả LCNT: kiểm tra việc tuân thủ quy trình và báo cáo đánh giá HSDT, làm cơ sở để Chủ đầu tư phê duyệt kết quả.",
+      ],
+    },
+  ],
+  quoteIntro: "Đồng hành cùng Chủ đầu tư và Bên mời thầu tổ chức các gói thầu:",
+  quote: "Minh bạch – Công bằng, hiệu quả kinh tế, tuân thủ tuyệt đối quy định.",
+};
 
 export const deliveryCapabilities = [
   "Thi công phần thô và hoàn thiện công trình",
@@ -253,6 +298,7 @@ export const certificates: Certificate[] = [
   { id: "c4", title: "Chứng chỉ hành nghề giám sát thi công", issuer: "Bộ Xây dựng", image: "/certificates/supervision-license.svg" },
   { id: "c5", title: "Chứng chỉ thiết kế kết cấu công trình", issuer: "Bộ Xây dựng", image: "/certificates/structure-license.svg" },
   { id: "c6", title: "Chứng chỉ định giá xây dựng", issuer: "Bộ Xây dựng", image: "/certificates/cost-license.svg" },
+  { id: "c7", title: "Chứng chỉ hành nghề hoạt động đấu thầu", issuer: "", image: "/certificates/bidding-license.svg" },
 ];
 
 /* ─────────────────────── Năng lực & Thiết bị ─────────────────────── */
